@@ -1,0 +1,37 @@
+services:
+  elasticsearch:
+    image: elasticsearch:9.2.2
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false	
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - 9200:9200
+      - 9300:9300
+    networks:
+      - es-net
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+  python-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: python-app
+    depends_on:
+      - elasticsearch
+    networks:
+      - es-net
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    runtime: nvidia
+
+networks:
+  es-net:
+
+volumes:
+  es-data:
+    driver: local
+
